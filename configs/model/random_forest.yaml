@@ -1,0 +1,5 @@
+# The deliberately non-torch backend — proves the Model ABC isn't torch-shaped.
+name: random-forest-qsar
+input_dim: 1024
+n_estimators: 100
+task: regression

@@ -1,0 +1,8 @@
+# Data config (Hydra tree leaf). Consumed today via CLI flags; the seam is here
+# so `molaris ... data=pdac` composition drops in without code changes.
+source_path: tests/fixtures/pdac_activity.csv
+smiles_column: smiles
+target_column: target
+task: regression
+name: pdac
+test_fraction: 0.25

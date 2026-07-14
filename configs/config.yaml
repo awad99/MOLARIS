@@ -1,0 +1,22 @@
+# MOLARIS base configuration.
+#
+# Consumed by `molaris_core.config.load_settings(config_file=...)`. Values here
+# are overridden by environment variables (prefix `MOLARIS_`) and then by any
+# explicit overrides passed in code. Field defaults live in
+# `molaris_core.config.Settings`.
+#
+# As the platform grows this becomes the root of a composable Hydra tree
+# (data/, model/, train/, generate/, dock/, hpo/, logging/, env/ — scaffolded
+# alongside this file).
+
+environment: dev
+device: auto            # auto | cpu | cuda
+seed: 0
+
+log_level: INFO
+log_json: false
+
+data_dir: data
+artifact_store_uri: file://./artifacts
+tracking_backend: file  # file | mlflow | wandb
+telemetry_enabled: false

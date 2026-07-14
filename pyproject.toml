@@ -1,0 +1,315 @@
+# MOLARIS monorepo — uv workspace root.
+#
+# This root is an environment aggregator, NOT a distributable package
+# (`package = false`). It owns the shared tooling configuration (ruff, mypy,
+# pytest, coverage, import-linter) so every workspace member is linted, typed,
+# and tested identically. Workspace members live under `packages/*`.
+[project]
+name = "molaris-workspace"
+version = "0.0.0"
+description = "MOLARIS monorepo workspace root (environment aggregator; not published)."
+requires-python = ">=3.11"
+# Workspace members are pulled in as editable installs via [tool.uv.sources].
+dependencies = [
+    "molaris-core",
+    "molaris-chem",
+    "molaris-data",
+    "molaris-tracking",
+    "molaris-models",
+    "molaris-train",
+    "molaris-eval",
+    "molaris-generate",
+    "molaris-cli",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+molaris-core = { workspace = true }
+molaris-chem = { workspace = true }
+molaris-data = { workspace = true }
+molaris-tracking = { workspace = true }
+molaris-models = { workspace = true }
+molaris-train = { workspace = true }
+molaris-eval = { workspace = true }
+molaris-generate = { workspace = true }
+molaris-cli = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "ruff>=0.6.0",
+    "mypy>=1.11",
+    "import-linter>=2.0",
+    "pre-commit>=3.8",
+    "types-PyYAML>=6.0",
+    # Installed in the dev env so the Lightning TPU adapter is CPU-testable here;
+    # torch_xla is Colab-only and imported lazily by Lightning's TPU strategy.
+    "lightning>=2.2",
+]
+
+# --------------------------------------------------------------------------- #
+# Ruff — lint + format (shared across the workspace)
+# --------------------------------------------------------------------------- #
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = [
+    "packages/molaris-core/src",
+    "packages/molaris-chem/src",
+    "packages/molaris-data/src",
+    "packages/molaris-tracking/src",
+    "packages/molaris-models/src",
+    "packages/molaris-train/src",
+    "packages/molaris-eval/src",
+    "packages/molaris-generate/src",
+    "packages/molaris-cli/src",
+]
+extend-exclude = ["notebooks", "docs", "**/*.ipynb"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",    # pycodestyle
+    "F",         # pyflakes
+    "I",         # isort
+    "UP",        # pyupgrade
+    "B",         # flake8-bugbear
+    "SIM",       # flake8-simplify
+    "C4",        # flake8-comprehensions
+    "RUF",       # ruff-specific
+    "N",         # pep8-naming
+    "PTH",       # prefer pathlib
+]
+ignore = []
+# Mathematical/typographic characters are intentional in prose docstrings
+# (Bemis–Murcko, RMSE − MAE, Spearman ρ, KL(p ‖ q), a ⇒ b).
+allowed-confusables = ["–", "—", "−", "ρ", "‖", "⇒", "≥", "≤"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["B011", "PLR2004"]
+# Domain classes intentionally use non-snake_case names (SMILES, ECFP, ...).
+"**/molaris_chem/**" = ["N801", "N802", "N803", "N806", "N815"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "molaris_core",
+    "molaris_chem",
+    "molaris_data",
+    "molaris_tracking",
+    "molaris_models",
+    "molaris_train",
+    "molaris_eval",
+    "molaris_generate",
+    "molaris_cli",
+]
+
+# --------------------------------------------------------------------------- #
+# Mypy — strict typing on package sources
+# --------------------------------------------------------------------------- #
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+# torch is treated as untyped (follow_imports=skip); subclassing its Any-typed
+# nn.Module is legitimate, so don't forbid subclassing Any.
+disallow_subclassing_any = false
+mypy_path = [
+    "packages/molaris-core/src",
+    "packages/molaris-chem/src",
+    "packages/molaris-data/src",
+    "packages/molaris-tracking/src",
+    "packages/molaris-models/src",
+    "packages/molaris-train/src",
+    "packages/molaris-eval/src",
+    "packages/molaris-generate/src",
+    "packages/molaris-cli/src",
+]
+files = [
+    "packages/molaris-core/src",
+    "packages/molaris-chem/src",
+    "packages/molaris-data/src",
+    "packages/molaris-tracking/src",
+    "packages/molaris-models/src",
+    "packages/molaris-train/src",
+    "packages/molaris-eval/src",
+    "packages/molaris-generate/src",
+    "packages/molaris-cli/src",
+]
+
+[[tool.mypy.overrides]]
+# The scientific stack ships incomplete or noisy type information (torch's
+# partially-untyped API trips --strict; the bundled ``rdkit-stubs`` even contain
+# invalid syntax). Treat these libraries as untyped at the boundary — skip
+# following them entirely — while our own code (and numpy) stays strict.
+module = [
+    "torch",
+    "torch.*",
+    "sklearn",
+    "sklearn.*",
+    "rdkit",
+    "rdkit.*",
+    "sascorer",
+    "selfies",
+    "selfies.*",
+    "pandas",
+    "pandas.*",
+    "scipy",
+    "scipy.*",
+    "joblib",
+    "joblib.*",
+    "transformers",
+    "transformers.*",
+    "tokenizers",
+    "tokenizers.*",
+    "lightning",
+    "lightning.*",
+    "pytorch_lightning",
+    "pytorch_lightning.*",
+    "torch_xla",
+    "torch_xla.*",
+    "torchmetrics",
+    "torchmetrics.*",
+]
+ignore_missing_imports = true
+follow_imports = "skip"
+follow_imports_for_stubs = true
+
+# --------------------------------------------------------------------------- #
+# Pytest + coverage
+# --------------------------------------------------------------------------- #
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = [
+    "packages/molaris-core/tests",
+    "packages/molaris-chem/tests",
+    "packages/molaris-data/tests",
+    "packages/molaris-tracking/tests",
+    "packages/molaris-models/tests",
+    "packages/molaris-train/tests",
+    "packages/molaris-eval/tests",
+    "packages/molaris-generate/tests",
+    "packages/molaris-cli/tests",
+    "tests/e2e",
+]
+addopts = [
+    "-q",
+    "--strict-markers",
+    "--strict-config",
+    # importlib import mode: the monorepo has same-named test modules
+    # (e.g. test_registry.py) across packages; this avoids basename collisions.
+    "--import-mode=importlib",
+    "--cov=molaris_core",
+    "--cov=molaris_chem",
+    "--cov=molaris_data",
+    "--cov=molaris_tracking",
+    "--cov=molaris_models",
+    "--cov=molaris_train",
+    "--cov=molaris_eval",
+    "--cov=molaris_generate",
+    "--cov=molaris_cli",
+    "--cov-report=term-missing",
+    "--cov-branch",
+    "--cov-fail-under=85",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+branch = true
+source = [
+    "molaris_core",
+    "molaris_chem",
+    "molaris_data",
+    "molaris_tracking",
+    "molaris_models",
+    "molaris_train",
+    "molaris_eval",
+    "molaris_generate",
+    "molaris_cli",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@(abc\\.)?abstractmethod",
+    "@(typing\\.)?overload",
+    "class .*\\(Protocol\\):",
+    "\\.\\.\\.",
+]
+
+# --------------------------------------------------------------------------- #
+# Import Linter — enforce the package dependency DAG (§3.0 of the SRS).
+#
+# Layers are listed highest → lowest. A module may import from layers below it,
+# never above; a cycle or an upward import fails CI.
+#
+#   molaris_cli
+#   molaris_generate
+#   molaris_eval
+#   molaris_train
+#   molaris_models
+#   molaris_data
+#   molaris_tracking
+#   molaris_chem
+#   molaris_core
+# --------------------------------------------------------------------------- #
+[tool.importlinter]
+root_packages = [
+    "molaris_core",
+    "molaris_chem",
+    "molaris_data",
+    "molaris_tracking",
+    "molaris_models",
+    "molaris_train",
+    "molaris_eval",
+    "molaris_generate",
+    "molaris_cli",
+]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Package dependency DAG (layered, bottom-up)"
+type = "layers"
+layers = [
+    "molaris_cli",
+    "molaris_generate",
+    "molaris_eval",
+    "molaris_train",
+    "molaris_models",
+    "molaris_data",
+    "molaris_tracking",
+    "molaris_chem",
+    "molaris_core",
+]
+
+[[tool.importlinter.contracts]]
+name = "core must not depend on sibling MOLARIS packages"
+type = "forbidden"
+source_modules = ["molaris_core"]
+forbidden_modules = [
+    "molaris_chem",
+    "molaris_data",
+    "molaris_models",
+    "molaris_train",
+    "molaris_eval",
+    "molaris_generate",
+    "molaris_dock",
+    "molaris_xai",
+    "molaris_hpo",
+    "molaris_tracking",
+    "molaris_serving",
+    "molaris_cli",
+]
+allow_indirect_imports = false

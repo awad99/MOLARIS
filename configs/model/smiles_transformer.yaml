@@ -1,0 +1,12 @@
+# SMILES token-transformer backend — the primary TPU training model.
+# Selected from the ModelRegistry by `name`; scales via config alone (ADR-0002).
+# The values below are a TPU-v4-friendly size; shrink d_model/n_layers for CPU.
+name: smiles-transformer
+task: regression
+max_len: 128
+d_model: 512
+n_layers: 6
+n_heads: 8
+dropout: 0.1
+mc_dropout_samples: 16     # MC-dropout uncertainty passes at inference (N-2)
+gradient_checkpointing: true

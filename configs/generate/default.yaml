@@ -1,0 +1,14 @@
+# Generation-campaign config (Hydra tree leaf).
+n_candidates: 5
+population_size: 30
+generations: 6
+mutation_rate: 0.5
+maximize_activity: true
+weights:
+  activity: 1.0
+  uncertainty_penalty: 0.2
+  qed: 1.0
+  sa_penalty: 0.1
+filters:
+  use_pains: true
+  use_brenk: true

@@ -1,0 +1,8 @@
+# Model config (Hydra tree leaf). `name` selects the backend from the
+# ModelRegistry; a new architecture ships its own YAML and is selectable by
+# config alone — no pipeline change (ADR-0002).
+name: fingerprint-mlp
+input_dim: 1024
+n_members: 3
+dropout: 0.1
+task: regression

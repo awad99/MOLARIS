@@ -1,0 +1,15 @@
+# MOLARIS code ownership. Update as teams form; used for review routing.
+# Syntax: <path>  <owner...>
+
+# Default owner for everything.
+*                           @molaris/maintainers
+
+# Foundational package — reviewed by platform owners (depended on by all).
+/packages/molaris-core/     @molaris/platform
+
+# Infrastructure & CI.
+/infra/                     @molaris/platform
+/.github/                   @molaris/platform
+
+# Architecture decisions require architecture review.
+/docs/adr/                  @molaris/architecture

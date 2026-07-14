@@ -1,0 +1,25 @@
+[project]
+name = "molaris-eval"
+version = "0.1.0"
+description = "MOLARIS evaluation: predictive/generative metrics, calibration, applicability domain, promotion gate."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "MOLARIS Platform" }]
+dependencies = [
+    "molaris-core",
+    "molaris-chem",
+    "molaris-data",
+    "molaris-models",
+    "molaris-tracking",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/molaris_eval"]
